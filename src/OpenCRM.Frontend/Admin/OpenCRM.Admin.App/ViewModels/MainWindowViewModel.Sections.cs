@@ -79,6 +79,10 @@ public partial class MainWindowViewModel
     public bool CanViewSupportMessages => this.HasPermission("Admin.Content.View");
 
     /// <summary> Доступ к журналу активности. </summary>
+    private readonly bool _showUserActivityNavigation = DesktopSettings.LoadUserActivityNavigationEnabled();
+
+    public bool ShowUserActivityNavigation => this._showUserActivityNavigation && this.CanViewUserActivity;
+
     public bool CanViewUserActivity => this.HasPermission("Admin.Users.View");
 
     /// <summary> Подключает модели дополнительных разделов к сессии оболочки. </summary>
@@ -261,6 +265,7 @@ public partial class MainWindowViewModel
         this.OnPropertyChanged(nameof(CanViewEmailHistory));
         this.OnPropertyChanged(nameof(CanViewSupportMessages));
         this.OnPropertyChanged(nameof(CanViewUserActivity));
+        this.OnPropertyChanged(nameof(ShowUserActivityNavigation));
         if (!this.CanViewRoles)
         {
             this.Roles.Stop(true);

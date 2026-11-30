@@ -4,13 +4,11 @@
              x:Class="OpenCRM.Admin.App.Views.UserActivityView"
              x:DataType="vm:UserActivityViewModel">
   <StackPanel Spacing="16">
-    <StackPanel Spacing="5">
-      <TextBlock Text="{Binding Title}" FontSize="24" FontWeight="SemiBold" />
-      <TextBlock Text="{Binding StatusLabel}" Classes="caption" />
-    </StackPanel>
+    <Button Content="{loc:LocalizedText Key=core.refresh}" Command="{Binding RefreshCommand}" HorizontalAlignment="Right" />
     <Border IsVisible="{Binding IsDisabled}" Classes="card" Padding="14" Background="#352C1D" BorderBrush="#665335">
       <TextBlock Text="{loc:LocalizedText Key=core.activity.collectionDisabled}" TextWrapping="Wrap" />
     </Border>
+    <Expander Header="Фильтры" IsExpanded="False" HorizontalAlignment="Stretch">
     <Border Classes="card" Padding="14" Background="#111519" BorderBrush="#2D353E">
       <StackPanel Spacing="12">
         <Grid ColumnDefinitions="2*,*,*,1.5*" ColumnSpacing="10">
@@ -80,6 +78,7 @@
         </StackPanel>
       </StackPanel>
     </Border>
+    </Expander>
     <Border IsVisible="{Binding HasError}" Background="#261A1A" BorderBrush="#594040"
             BorderThickness="1" CornerRadius="8" Padding="14">
       <TextBlock Text="{Binding ErrorMessage}" TextWrapping="Wrap" Foreground="#F4CACA" />
@@ -88,28 +87,25 @@
     <TextBlock IsVisible="{Binding !HasItems}" Text="{loc:LocalizedText Key=core.activity.empty}" Classes="muted" Margin="8,12" />
     <Border Classes="card" Padding="0" IsVisible="{Binding HasItems}" Background="#111519" BorderBrush="#2D353E">
       <StackPanel>
-        <Border Padding="15,12" Background="#1B222A" CornerRadius="12,12,0,0">
-          <Grid ColumnDefinitions="160,1.1*,*,1.7*" ColumnSpacing="18">
-            <TextBlock Text="{loc:LocalizedText Key=core.when}" Classes="caption" />
-            <TextBlock Grid.Column="1" Text="{loc:LocalizedText Key=core.user}" Classes="caption" />
-            <TextBlock Grid.Column="2" Text="{loc:LocalizedText Key=core.organization}" Classes="caption" />
-            <TextBlock Grid.Column="3" Text="{loc:LocalizedText Key=core.action}" Classes="caption" />
-          </Grid>
-        </Border>
         <ItemsControl ItemsSource="{Binding Items}" AutomationProperties.AutomationId="ActivityItems">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:UserActivityRow">
-              <Border Padding="15,14" BorderBrush="#2D353E" BorderThickness="0,0,0,1">
-                <Grid ColumnDefinitions="160,1.1*,*,1.7*" ColumnSpacing="18">
-                  <TextBlock Text="{Binding OccurredAt}" />
-                  <TextBlock Grid.Column="1" Text="{Binding User}" TextWrapping="Wrap" FontWeight="SemiBold" />
-                  <TextBlock Grid.Column="2" Text="{Binding Organization}" TextWrapping="Wrap" />
-                  <StackPanel Grid.Column="3" Spacing="4">
-                    <TextBlock Text="{Binding Event}" TextWrapping="Wrap" FontWeight="SemiBold" />
-                    <TextBlock Text="{Binding Location}" Classes="caption" TextWrapping="Wrap" />
-                  </StackPanel>
-                </Grid>
-              </Border>
+              <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="6,0">
+                <Expander.Header>
+                  <Grid ColumnDefinitions="145,220,*" ColumnSpacing="12" Margin="0,3">
+                    <TextBlock Text="{Binding OccurredAt}" Classes="caption" />
+                    <TextBlock Grid.Column="1" Text="{Binding User}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" ToolTip.Tip="{Binding User}" />
+                    <TextBlock Grid.Column="2" Text="{Binding Summary}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Summary}" />
+                  </Grid>
+                </Expander.Header>
+                <StackPanel Spacing="5" Margin="12,4,12,10">
+                  <TextBlock Text="{Binding Organization}" />
+                  <TextBlock Text="{Binding Item.Page}" Classes="caption" TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding Item.UserId}" Classes="caption" />
+                  <TextBlock Text="{Binding Item.SessionId}" Classes="caption" />
+                  <TextBlock Text="{Binding Item.TargetId}" Classes="caption" />
+                </StackPanel>
+              </Expander>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>

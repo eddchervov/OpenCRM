@@ -21,6 +21,21 @@ public sealed class DesktopSettings
         });
     }
 
+    /// <summary> Включает пункт общего журнала по явной настройке продукта. </summary>
+    public static bool LoadUserActivityNavigationEnabled(string? brandFilePath = null)
+    {
+        var path = brandFilePath ?? Path.Combine(AppContext.BaseDirectory, "brand.json");
+        if (!File.Exists(path))
+        {
+            return false;
+        }
+
+        using var document = JsonDocument.Parse(File.ReadAllText(path));
+        return document.RootElement.TryGetProperty("AdminDesktop", out var desktop)
+            && desktop.TryGetProperty("ShowUserActivity", out var value)
+            && value.ValueKind == JsonValueKind.True;
+    }
+
     /// <summary> Загружает дополнительные ссылки продукта из файла бренда. </summary>
     public static IReadOnlyList<AdminProductSection> LoadProductSections(string brandFilePath)
     {

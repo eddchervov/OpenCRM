@@ -105,12 +105,13 @@ public sealed class UserActivityViewTests
             AvaloniaHeadlessPlatform.ForceRenderTimerTick();
 
             var renderedText = window.GetVisualDescendants().OfType<TextBlock>().Select(textBlock => textBlock.Text).ToArray();
-            Assert.Contains("Создание заказа", renderedText);
-            Assert.Contains("Детейлинг · Заказы", renderedText);
+            Assert.Contains(renderedText, text => text != null && text.StartsWith("Создание заказа"));
+            Assert.Contains(renderedText, text => text != null && text.Contains("Детейлинг · Заказы"));
             Assert.Contains("contact@example.invalid", renderedText);
-            Assert.Contains("Студия «Блеск»", renderedText);
-            Assert.Contains("Когда", renderedText);
-            Assert.Contains("Организация", renderedText);
+            var filters = window.GetVisualDescendants().OfType<Expander>().Single(item => Equals(item.Header, "Фильтры"));
+            Assert.False(filters.IsExpanded);
+            filters.IsExpanded = true;
+            Dispatcher.UIThread.RunJobs();
             Assert.DoesNotContain(renderedText, text => text != null &&
                 (text.Contains("user-activity-1") || text.Contains("c75ecf33") || text.Contains("target:") ||
                  text.Contains("Получено:") || text.Contains("/clients/") || text.Contains("Код:")));

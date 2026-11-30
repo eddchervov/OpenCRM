@@ -178,6 +178,8 @@ public sealed record UserActivityRow(AdminUserActivityItem Item)
         ["help"] = "Помощь"
     };
 
+    public string Summary => string.IsNullOrWhiteSpace(this.Location) ? this.Event : $"{this.Event} · {this.Location}";
+
     public string OccurredAt => UserDisplayFormatting.DateTime(this.Item.OccurredAt);
 
     public string User => string.IsNullOrWhiteSpace(this.Item.UserLabel) || this.Item.UserLabel == this.Item.UserId

@@ -58,6 +58,9 @@
                   </Border>
                 </Grid>
               </Button>
+              <Button Content="{Binding UserActivity.Title}" Classes="navigation" Classes.active="{Binding IsUserActivityOpen}"
+                      IsVisible="{Binding ShowUserActivityNavigation}" Command="{Binding ShowUserActivityCommand}"
+                      AutomationProperties.AutomationId="UserActivityNavigation" />
               <Button Content="{loc:LocalizedText Key=nav.organizations}" Classes="navigation" Classes.active="{Binding IsOrganizationsOpen}"
                       IsVisible="{Binding CanViewOrganizations}" Command="{Binding ShowOrganizationsCommand}"
                       AutomationProperties.AutomationId="OrganizationsNavigation" />
@@ -177,6 +180,11 @@
             </Border>
           </StackPanel>
         </ScrollViewer>
+        <Border Grid.Row="2" IsVisible="{Binding IsUserActivityOpen}" Margin="24,12">
+          <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+            <views:UserActivityView DataContext="{Binding UserActivity}" />
+          </ScrollViewer>
+        </Border>
         <Border Grid.Row="2" IsVisible="{Binding IsUsersOpen}" Margin="32,24,32,24">
           <views:UsersView DataContext="{Binding Users}" />
         </Border>
