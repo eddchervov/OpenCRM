@@ -295,6 +295,13 @@ public class AdminSupportMessageService(
                 };
             }
 
+            var recipientEmail = message.UserId == null
+                ? message.Email
+                : await opencrmContext.ApplicationUsers
+                    .Where(user => user.Id == message.UserId && !user.IsDeleted)
+                    .Select(user => user.Email)
+                    .SingleOrDefaultAsync();
+
             var now = DateTime.UtcNow;
             var reply = new SupportMessageEntry
             {
@@ -324,7 +331,7 @@ public class AdminSupportMessageService(
             message.UpdatedAt = now;
             await opencrmContext.SaveChangesAsync();
 
-            if (message.UserId == null)
+            if (!string.IsNullOrWhiteSpace(recipientEmail))
             {
                 var subject = $"Ответ на обращение #{id} — {brand?.DisplayName ?? Helpers.ProjectBrand.DefaultName}";
                 var body = $"<p>Здравствуйте!</p><p>Ответ на обращение «{HtmlEncoder.Default.Encode(message.Topic)}»:</p>"
@@ -332,13 +339,13 @@ public class AdminSupportMessageService(
 
                 try
                 {
-                    await emailNotifications.QueueAsync(message.Email!, subject, body, $"support-reply:{reply.Id}");
+                    await emailNotifications.QueueAsync(recipientEmail, subject, body, $"support-reply:{reply.Id}");
                 }
                 catch (ArgumentException)
                 {
                     return new AdminSupportMessageUpdateResultDto
                     {
-                        ErrorMessage = "У гостя указан некорректный email для ответа."
+                        ErrorMessage = "У автора обращения указан некорректный email для ответа."
                     };
                 }
             }
@@ -348,7 +355,9 @@ public class AdminSupportMessageService(
             return new AdminSupportMessageUpdateResultDto
             {
                 Succeeded = true,
-                SuccessMessage = message.UserId == null ? "Ответ поставлен в очередь отправки." : "Ответ сохранён."
+                SuccessMessage = !string.IsNullOrWhiteSpace(recipientEmail)
+                    ? "Ответ сохранён. Копия поставлена в очередь отправки на email."
+                    : "Ответ сохранён. Копия не отправлена: у автора не указан email."
             };
         });
     }
@@ -378,7 +387,7 @@ public class AdminSupportMessageService(
     /// <summary> Заполняет статусы доставки уведомлений обращений. </summary>
     private async Task PopulateDeliveryStatusAsync(IEnumerable<AdminSupportMessageEntryDto> entries)
     {
-        var guestReplies = entries.Where(entry => entry.Kind == "guest_email_reply").ToArray();
+        var guestReplies = entries.Where(entry => entry.Kind == "guest_email_reply" || entry.IsStaff && entry.Kind == "message").ToArray();
         if (guestReplies.Length == 0)
         {
             return;

@@ -301,6 +301,18 @@ public class SupportMessageService(
 
         opencrmContext.SupportMessages.Add(message);
         await opencrmContext.SaveChangesAsync();
+        if (configuration.GetValue<bool>("TelegramAdminNotifications:Enabled"))
+        {
+            // Исходящее сохраняется в той же транзакции, что и само обращение.
+            opencrmContext.TelegramNotificationOutbox.Add(new TelegramNotificationOutbox
+            {
+                NotificationKey = $"support-created:{message.Id}",
+                Body = $"Новое обращение #{message.Id}\nТема: {message.Topic}\nАвтор: {message.Name ?? message.Email ?? "не указан"}"
+                    + $"\n{configuration["Brand:PublicBaseUrl"]?.TrimEnd('/')}/admin-panel/index.html#/content/support/{message.Id}"
+            });
+            await opencrmContext.SaveChangesAsync();
+        }
+
         await this.NotifySupportAsync(message, notificationKey);
 
         return new SupportMessageCreateResultDto

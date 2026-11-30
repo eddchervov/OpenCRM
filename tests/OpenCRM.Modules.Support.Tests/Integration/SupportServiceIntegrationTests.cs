@@ -32,7 +32,8 @@ public sealed class SupportServiceIntegrationTests(NotificationFixture fixture) 
         var configuration = new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?>
             {
-                ["Support:NotificationEmail"] = "contact@example.invalid"
+                ["Support:NotificationEmail"] = "contact@example.invalid",
+                ["TelegramAdminNotifications:Enabled"] = "true"
             })
             .Build();
         var service = CreateSupportMessageService(context, fixture, configuration, Mock.Of<IFileStorageService>());
@@ -51,6 +52,9 @@ public sealed class SupportServiceIntegrationTests(NotificationFixture fixture) 
         Assert.Equal("system/support-message", notification.TemplateKey);
         Assert.Equal("contact@example.invalid", notification.ToEmail);
         Assert.NotNull(notification.NextDispatchAt);
+        var telegram = await context.TelegramNotificationOutbox.SingleAsync();
+        Assert.Equal($"support-created:{result.MessageId}", telegram.NotificationKey);
+        Assert.Contains("Помощь", telegram.Body);
     }
 
     [Fact]
@@ -318,6 +322,46 @@ public sealed class SupportServiceIntegrationTests(NotificationFixture fixture) 
         var notification = await context.EmailMessages.SingleAsync();
         Assert.Equal($"support-reply:{entry.Id}", notification.NotificationKey);
         Assert.Equal("contact@example.invalid", notification.ToEmail);
+    }
+
+    [Theory]
+    [InlineData("owner@example.invalid")]
+    [InlineData(null)]
+    public async Task RegisteredAuthorReplyUsesAccountEmailAndRemainsVisibleWithoutEmail(string? email)
+    {
+        await using var context = fixture.CreateContext();
+        var user = new OpenCRM.Domain.Identity.ApplicationUser { Email = email };
+        context.ApplicationUsers.Add(user);
+        var message = new SupportMessage
+        {
+            UserId = user.Id,
+            Email = "outdated@example.invalid",
+            Topic = "Вопрос",
+            Text = "Сообщение"
+        };
+        context.SupportMessages.Add(message);
+        await context.SaveChangesAsync();
+        var service = new AdminSupportMessageService(context, fixture.CreateSender(context));
+
+        var result = await service.ReplyAsync(message.Id, "admin-user", "Ответ <поддержки>");
+
+        Assert.True(result.Succeeded);
+        var entry = await context.SupportMessageEntries.SingleAsync(item => item.IsStaff && item.Kind == "message");
+        Assert.Equal("Ответ <поддержки>", entry.Text);
+        var emails = await context.EmailMessages.ToListAsync();
+        if (email == null)
+        {
+            Assert.Empty(emails);
+            Assert.Contains("не указан email", result.SuccessMessage);
+        }
+        else
+        {
+            var notification = Assert.Single(emails);
+            Assert.Equal(email, notification.ToEmail);
+            Assert.Equal($"support-reply:{entry.Id}", notification.NotificationKey);
+            var details = await service.GetAsync(message.Id);
+            Assert.NotNull(details!.Entries.Single(item => item.Id == entry.Id).DeliveryStatus);
+        }
     }
 
     private static SupportMessageService CreateSupportMessageService(
