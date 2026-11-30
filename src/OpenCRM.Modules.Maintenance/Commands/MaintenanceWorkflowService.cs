@@ -1,3 +1,4 @@
+using Helpers;
 using OpenCRM.Modules.Planning.Contracts;
 using Microsoft.EntityFrameworkCore;
 using OpenCRM.Domain;
@@ -25,7 +26,8 @@ internal sealed class MaintenanceWorkflowService(
     MaintenanceDefectLinks maintenanceDefectLinks,
     MaintenanceNotificationOutbox maintenanceNotificationOutbox,
     IMaintenanceSchedulerSyncService organizationSchedulerService,
-    MaintenanceTransaction transaction) : IMaintenanceWorkflowService
+    MaintenanceTransaction transaction,
+    IOrganizationSubscriptionService subscriptions) : IMaintenanceWorkflowService
 {
     /// <summary> Проверка прав доступа пользователя к записям об обслуживании. </summary>
     private readonly MaintenanceAccess _maintenanceAccess = maintenanceAccess;
@@ -122,7 +124,9 @@ internal sealed class MaintenanceWorkflowService(
 
         if (organizationId.HasValue && action is ("complete" or "mark_ready" or "handover"))
         {
-            await this._maintenanceWorkGuard.EnsureTrackedWorkCompletedAsync(maintenance);
+            var teamAvailable = await subscriptions.HasFeatureAsync(userId, organizationId.Value, FeatureCodes.MembersModule);
+            await this._maintenanceWorkGuard.EnsureTrackedWorkCompletedAsync(
+                maintenance, allowUntrackedUnassignedWork: !teamAvailable);
         }
 
         if (action == "reschedule" && dto.Location != null)

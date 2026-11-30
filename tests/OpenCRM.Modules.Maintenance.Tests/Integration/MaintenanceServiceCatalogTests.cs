@@ -1983,6 +1983,74 @@ public sealed class MaintenanceServiceCatalogTests(MaintenanceDatabaseFixture fi
     }
 
     [Theory]
+    [InlineData("complete", false, false)]
+    [InlineData("mark_ready", false, false)]
+    [InlineData("handover", false, false)]
+    [InlineData("complete", true, false)]
+    [InlineData("complete", false, true)]
+    public async Task StagedServiceStationWithoutTeamAllowsOnlyUntrackedUnassignedCompletion(
+        string action, bool teamAvailable, bool startedWork)
+    {
+        await using var context = fixture.CreateContext();
+        var vehicle = MaintenanceServiceCatalogTests.CreateVehicle();
+        vehicle.Organization!.PrimaryScenarioCode = "service-station";
+        vehicle.Organization.MaintenanceWorkflowMode = "staged";
+        var item = MaintenanceServiceCatalogTests.CreateItem(vehicle.Organization, "Ремонт");
+        item.ScenarioCode = "service-station";
+        context.Vehicles.Add(vehicle);
+        context.OrganizationScenarioCatalogItems.Add(item);
+        await context.SaveChangesAsync();
+        var service = MaintenanceServiceCatalogTests.CreateService(context, vehicle, teamAvailable: teamAvailable);
+        var request = MaintenanceServiceCatalogTests.CreateRequest(item.Id);
+        if (action != "complete")
+        {
+            request.Status = MaintenanceStatus.Completed;
+            request.CompletedDate = request.PlannedDate;
+        }
+
+        var id = await service.Create(vehicle.User.Id, vehicle.Organization.Id, vehicle.Id, request);
+        var maintenance = await context.Maintenance.SingleAsync(value => value.Id == id);
+        if (action == "handover")
+        {
+            maintenance.ReadyForHandoverAt = request.PlannedDate;
+        }
+
+        if (startedWork)
+        {
+            var employee = new OrganizationEmployee { Organization = vehicle.Organization, Name = "Мастер" };
+            context.OrganizationEmployees.Add(employee);
+            context.MaintenanceWorkOperations.Add(new MaintenanceWorkOperation
+            {
+                Id = Assert.Single(maintenance.Details).DetailId,
+                MaintenanceId = id,
+                OrganizationId = vehicle.Organization.Id,
+                EmployeeId = employee.Id,
+                Status = MaintenanceWorkStatus.InProgress
+            });
+        }
+
+        await context.SaveChangesAsync();
+        var historyCount = await context.MaintenanceHistoryEvents.CountAsync(value => value.MaintenanceId == id);
+        var command = new MaintenanceWorkflowActionDto { Action = action };
+        if (teamAvailable || startedWork)
+        {
+            await Assert.ThrowsAsync<InvalidOperationException>(() =>
+                service.ChangeWorkflow(vehicle.User.Id, vehicle.Organization.Id, id, command));
+            Assert.Equal(request.Status, maintenance.Status);
+            Assert.Equal(historyCount, await context.MaintenanceHistoryEvents.CountAsync(value => value.MaintenanceId == id));
+            return;
+        }
+
+        await service.ChangeWorkflow(vehicle.User.Id, vehicle.Organization.Id, id, command);
+        Assert.Equal(MaintenanceStatus.Completed, maintenance.Status);
+        Assert.NotNull(maintenance.CompletedDate);
+        Assert.NotNull(maintenance.ReadyForHandoverAt);
+        Assert.Equal(action == "handover", maintenance.HandedOverAt.HasValue);
+        Assert.Equal(historyCount + 1, await context.MaintenanceHistoryEvents.CountAsync(value => value.MaintenanceId == id));
+        Assert.False(await context.MaintenanceWorkOperations.AnyAsync(value => value.MaintenanceId == id));
+    }
+
+    [Theory]
     [InlineData("complete")]
     [InlineData("mark_ready")]
     [InlineData("handover")]
@@ -2198,7 +2266,8 @@ public sealed class MaintenanceServiceCatalogTests(MaintenanceDatabaseFixture fi
         Vehicle vehicle,
         IVehicleCounterCommandService? vehicleService = null,
         Action? onMaintenanceLoaded = null,
-        IMaintenanceConsumptionService? consumptionService = null)
+        IMaintenanceConsumptionService? consumptionService = null,
+        bool teamAvailable = true)
     {
         var repository = new Mock<IMaintenanceRepository>();
         repository.Setup(value => value.Add(It.IsAny<MaintenanceEntity>()))
@@ -2229,7 +2298,7 @@ public sealed class MaintenanceServiceCatalogTests(MaintenanceDatabaseFixture fi
         var subscriptions = new Mock<IOrganizationSubscriptionService>();
         subscriptions.Setup(value => value.HasFeatureAsync(
                 It.IsAny<string>(), It.IsAny<Guid>(), FeatureCodes.MembersModule))
-            .ReturnsAsync(true);
+            .ReturnsAsync(teamAvailable);
         var access = subscriptions.Object;
         var defaultConsumption = new Mock<IMaintenanceConsumptionService>();
         defaultConsumption.Setup(service => service.SynchronizeAsync(

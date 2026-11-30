@@ -28,7 +28,10 @@ internal sealed class MaintenanceWorkGuard(
     }
 
     /// <summary> Проверяет завершение отслеживаемых работ перед изменениями. </summary>
-    internal async Task EnsureTrackedWorkCompletedAsync(MaintenanceEntity maintenance, bool allowUntrackedAssignedWork = false)
+    internal async Task EnsureTrackedWorkCompletedAsync(
+        MaintenanceEntity maintenance,
+        bool allowUntrackedAssignedWork = false,
+        bool allowUntrackedUnassignedWork = false)
     {
         if (await context.MaintenanceWorkReports.AsNoTracking()
             .AnyAsync(report => report.MaintenanceId == maintenance.Id
@@ -59,6 +62,12 @@ internal sealed class MaintenanceWorkGuard(
 
         if (statuses.Count == 0 && approvedDetailIds.Count == 0 && (!hasAssignedWork || allowUntrackedAssignedWork))
         {
+            // Базовое завершение владельцем доступно без команды, но не подменяет учёт начатых работ.
+            if (allowUntrackedUnassignedWork && !hasAssignedWork)
+            {
+                return;
+            }
+
             var workflow = await (from vehicle in context.Vehicles.AsNoTracking()
                 join organization in context.Organizations.AsNoTracking()
                     on vehicle.OrganizationId equals organization.Id

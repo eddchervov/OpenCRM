@@ -46,6 +46,8 @@ public sealed class MaintenanceWorkGuardIntegrationTests(MaintenanceDatabaseFixt
         await Assert.ThrowsAsync<InvalidOperationException>(() => guard.EnsureTrackedWorkCompletedAsync(maintenance));
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
             guard.EnsureTrackedWorkCompletedAsync(maintenance, allowUntrackedAssignedWork: true));
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            guard.EnsureTrackedWorkCompletedAsync(maintenance, allowUntrackedUnassignedWork: true));
 
         var pendingReport = await context.MaintenanceWorkReports.SingleAsync(report => report.MaintenanceId == maintenance.Id);
         pendingReport.Decision = "rejected";
@@ -79,6 +81,8 @@ public sealed class MaintenanceWorkGuardIntegrationTests(MaintenanceDatabaseFixt
         maintenance.Details.Single().EmployeeId = employee.Id;
         await context.SaveChangesAsync();
         await Assert.ThrowsAsync<InvalidOperationException>(() => guard.EnsureTrackedWorkCompletedAsync(maintenance));
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            guard.EnsureTrackedWorkCompletedAsync(maintenance, allowUntrackedUnassignedWork: true));
 
         var (detailingOrganization, detailingMaintenance, _) = await CreateMaintenanceAsync(context, "staged");
         detailingOrganization.PrimaryScenarioCode = "detailing";
@@ -112,6 +116,8 @@ public sealed class MaintenanceWorkGuardIntegrationTests(MaintenanceDatabaseFixt
 
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
             guard.EnsureTrackedWorkCompletedAsync(maintenance, allowUntrackedAssignedWork: true));
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            guard.EnsureTrackedWorkCompletedAsync(maintenance, allowUntrackedUnassignedWork: true));
     }
 
     [Fact]
