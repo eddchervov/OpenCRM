@@ -60,6 +60,7 @@ public sealed class DashboardTests : IDisposable
                 AutomationProperties.GetAutomationId(control) == "DashboardHeading");
 
             Assert.True(heading.IsEffectivelyVisible);
+            Assert.DoesNotContain(handler.Requests, path => path.Contains("/dashboard/external-analytics?", StringComparison.Ordinal));
             var payments = window.GetVisualDescendants().OfType<DashboardChart>().Single(control =>
                 AutomationProperties.GetAutomationId(control) == "DashboardPaymentsChart");
 
@@ -576,7 +577,56 @@ public sealed class DashboardTests : IDisposable
 
     private static HttpClient CreateHttpClient(HttpMessageHandler handler) => new(handler) { BaseAddress = new Uri("https://test.local/") };
 
-    private static MainWindowViewModel CreateViewModel(AdminSessionClient session, HttpClient http) => new(session, http.BaseAddress!)
+    [AvaloniaFact]
+    public async Task ProductDashboardLoadsExternalReportsInTheDesktopAndRefreshesThemSeparately()
+    {
+        var handler = new DashboardApiHandler();
+        using var http = DashboardTests.CreateHttpClient(handler);
+        using var session = new AdminSessionClient(http);
+        var model = DashboardTests.CreateViewModel(session, http, showExternalAnalytics: true);
+        var window = new MainWindow { DataContext = model };
+        window.Show();
+        try
+        {
+            await model.LoginCommand.ExecuteAsync(null);
+            Dispatcher.UIThread.RunJobs();
+            var reports = model.Dashboard.ExternalAnalytics;
+            var section = window.GetVisualDescendants().OfType<DashboardExternalAnalyticsView>().Single();
+
+            Assert.True(section.IsEffectivelyVisible);
+            Assert.Equal(["Яндекс Метрика", "Google Search Console"], reports.Providers.Select(provider => provider.Title));
+            Assert.Single(reports.Providers[0].Charts);
+            Assert.Contains("/api/v1/admin/dashboard/external-analytics?periodDays=30&refresh=false", handler.Requests);
+            Assert.Equal("Bearer access-token", handler.ExternalAnalyticsAuthorization);
+            Assert.Contains(section.GetVisualDescendants().OfType<TextBlock>(), text => text.Text == "Google Search Console");
+            DashboardTests.SaveScreenshot(window, "dashboard-external-analytics.png");
+
+            await model.Dashboard.RefreshCommand.ExecuteAsync(null);
+            Assert.Single(handler.Requests.Where(path => path.Contains("/dashboard/external-analytics?", StringComparison.Ordinal)));
+
+            await reports.SetPeriodCommand.ExecuteAsync(7);
+            Assert.Contains("/api/v1/admin/dashboard/external-analytics?periodDays=7&refresh=false", handler.Requests);
+            var existingReports = reports.Providers;
+            handler.ExternalAnalyticsStatus = HttpStatusCode.ServiceUnavailable;
+            await reports.RefreshCommand.ExecuteAsync(true);
+            Assert.Contains("/api/v1/admin/dashboard/external-analytics?periodDays=7&refresh=true", handler.Requests);
+            Assert.Same(existingReports, reports.Providers);
+            Assert.True(reports.HasError);
+
+            handler.ExternalAnalyticsStatus = HttpStatusCode.Forbidden;
+            await reports.RefreshCommand.ExecuteAsync(true);
+            Assert.Empty(reports.Providers);
+            Assert.True(model.IsDashboardOpen);
+        }
+        finally
+        {
+            await model.Dashboard.DeactivateAsync(clear: true);
+            window.Close();
+        }
+    }
+
+    private static MainWindowViewModel CreateViewModel(AdminSessionClient session, HttpClient http, bool showExternalAnalytics = false) =>
+        new(session, http.BaseAddress!, showExternalAnalytics: showExternalAnalytics)
     {
         Email = "contact@example.invalid",
         Password ="test-password"

@@ -112,6 +112,7 @@
         </StackPanel>
       </Border>
     </views:DashboardAnalyticsPanel>
+    <views:DashboardExternalAnalyticsView DataContext="{Binding ExternalAnalytics}" />
     <Border Classes="card" Padding="14" AutomationProperties.AutomationId="DashboardStatisticsSection">
       <StackPanel Spacing="12">
         <Grid ColumnDefinitions="*,Auto">

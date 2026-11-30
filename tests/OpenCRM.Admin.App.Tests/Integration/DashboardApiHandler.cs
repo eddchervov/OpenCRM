@@ -20,6 +20,10 @@ internal sealed class DashboardApiHandler : HttpMessageHandler
 
     public HttpStatusCode BillingStatus { get; set; } = HttpStatusCode.OK;
 
+    public HttpStatusCode ExternalAnalyticsStatus { get; set; } = HttpStatusCode.OK;
+
+    public string? ExternalAnalyticsAuthorization { get; private set; }
+
     public bool LegacyBillingContract { get; set; }
 
     public bool LegacySitePeriod { get; set; }
@@ -134,6 +138,40 @@ internal sealed class DashboardApiHandler : HttpMessageHandler
                     Maintenances = [new() { Label = "10:00", Value = 1 }, new() { Label = "11:00", Value = 2 }],
                     Payments = [new() { Label = "10:00", Value = 2500 }, new() { Label = "11:00", Value = 7000 }]
                 }
+            });
+        }
+
+        if (request.RequestUri.AbsolutePath == "/api/v1/admin/dashboard/external-analytics")
+        {
+            this.ExternalAnalyticsAuthorization = request.Headers.Authorization?.ToString();
+            if (this.ExternalAnalyticsStatus != HttpStatusCode.OK)
+            {
+                return new HttpResponseMessage(this.ExternalAnalyticsStatus)
+                {
+                    Content = JsonContent.Create(new { message = "Отчёт недоступен." })
+                };
+            }
+
+            return DashboardApiHandler.Json(new AdminExternalAnalytics
+            {
+                Providers =
+                [
+                    new AdminAnalyticsProvider
+                    {
+                        Code = "yandex",
+                        Title = "Яндекс Метрика",
+                        Status = "available",
+                        Metrics = [new() { Label = "Визиты", Value = 12, Format = "count" }],
+                        Days = [new() { Date = "2026-11-29", Values = [12] }]
+                    },
+                    new AdminAnalyticsProvider
+                    {
+                        Code = "google",
+                        Title = "Google Search Console",
+                        Status = "available",
+                        Metrics = [new() { Label = "Клики", Value = 4, Format = "count" }]
+                    }
+                ]
             });
         }
 

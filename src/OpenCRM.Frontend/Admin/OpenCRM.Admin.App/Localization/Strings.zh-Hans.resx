@@ -1517,4 +1517,28 @@
   <data name="userCard.payment.method.yooKassaPurchase" xml:space="preserve"><value>YooKassa：购买</value></data>
   <data name="userCard.payment.method.yooKassaWorkspacePurchase" xml:space="preserve"><value>YooKassa：组织购买</value></data>
   <data name="userCard.payment.method.yooKassaWorkspaceExtension" xml:space="preserve"><value>YooKassa：组织续订</value></data>
+  <data name="core.externalReports.title" xml:space="preserve"><value>网站分析</value></data>
+  <data name="core.externalReports.week" xml:space="preserve"><value>7 天</value></data>
+  <data name="core.externalReports.month" xml:space="preserve"><value>30 天</value></data>
+  <data name="core.externalReports.refresh" xml:space="preserve"><value>刷新报告</value></data>
+  <data name="core.externalReports.empty" xml:space="preserve"><value>服务器未返回报告。</value></data>
+  <data name="core.externalReports.forbidden" xml:space="preserve"><value>你无权查看外部报告。</value></data>
+  <data name="core.externalReports.refreshFailed" xml:space="preserve"><value>无法刷新报告，正在显示先前加载的数据。</value></data>
+  <data name="core.externalReports.loadFailed" xml:space="preserve"><value>无法加载外部报告，请重试。</value></data>
+  <data name="core.externalReports.fetchedAt" xml:space="preserve"><value>获取时间：{0:g}</value></data>
+  <data name="core.externalReports.stale" xml:space="preserve"><value>正在显示上一份报告</value></data>
+  <data name="core.externalReports.notConfigured" xml:space="preserve"><value>尚未连接数据提供商</value></data>
+  <data name="core.externalReports.noData" xml:space="preserve"><value>所选时段没有数据</value></data>
+  <data name="core.externalReports.providerError" xml:space="preserve"><value>数据提供商未返回报告</value></data>
+  <data name="core.externalReports.visits" xml:space="preserve"><value>访问次数</value></data>
+  <data name="core.externalReports.visitors" xml:space="preserve"><value>访客数</value></data>
+  <data name="core.externalReports.depth" xml:space="preserve"><value>每次访问的页数</value></data>
+  <data name="core.externalReports.count" xml:space="preserve"><value>数量</value></data>
+  <data name="core.externalReports.percent" xml:space="preserve"><value>百分比</value></data>
+  <data name="core.externalReports.duration" xml:space="preserve"><value>时长</value></data>
+  <data name="core.externalReports.decimal" xml:space="preserve"><value>平均值</value></data>
+  <data name="core.externalReports.charts" xml:space="preserve"><value>图表</value></data>
+  <data name="core.externalReports.allMetrics" xml:space="preserve"><value>所有指标</value></data>
+  <data name="core.externalReports.daily" xml:space="preserve"><value>每日数据</value></data>
+  <data name="core.externalReports.utm" xml:space="preserve"><value>UTM 来源</value></data>
 </root>

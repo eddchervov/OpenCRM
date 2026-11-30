@@ -103,7 +103,8 @@ public partial class MainWindowViewModel : ObservableObject
         string? configurationError = null,
         int refreshSeconds = 60,
         PendingPaymentActionStore? pendingActionStore = null,
-        IReadOnlyList<AdminProductSection>? productSections = null)
+        IReadOnlyList<AdminProductSection>? productSections = null,
+        bool showExternalAnalytics = false)
     {
         this._sessionClient = sessionClient;
         this.Permissions.CollectionChanged += (_, _) => this.OnPropertyChanged(nameof(this.PermissionCountLabel));
@@ -116,12 +117,9 @@ public partial class MainWindowViewModel : ObservableObject
         this.ErrorMessage = configurationError == null
             ? string.Empty
             : AdminLocalization.Instance["error.configuration"] + " " + AdminLocalization.Instance[configurationError];
-        this.Dashboard = new DashboardViewModel(sessionClient, refreshSeconds);
-        this.Dashboard.SessionExpired += () =>
-        {
-            this.SetProfile(null);
-            this.SetLocalizedError("error.sessionExpired");
-        };
+        this.Dashboard = new DashboardViewModel(sessionClient, refreshSeconds, showExternalAnalytics);
+        this.Dashboard.SessionExpired += this.HandleDashboardSessionExpired;
+        this.Dashboard.ExternalAnalytics.SessionExpired += this.HandleDashboardSessionExpired;
         this.Dashboard.AccessDenied += async () =>
         {
             this.IsDashboardOpen = false;
@@ -434,6 +432,12 @@ public partial class MainWindowViewModel : ObservableObject
 
         var sectionUri = section.BuildUri(this._serverAddress);
         using var browser = Process.Start(new ProcessStartInfo(sectionUri.AbsoluteUri) { UseShellExecute = true });
+    }
+
+    private void HandleDashboardSessionExpired()
+    {
+        this.SetProfile(null);
+        this.SetLocalizedError("error.sessionExpired");
     }
 
     /// <summary> Признак выполненной аутентификации. </summary>

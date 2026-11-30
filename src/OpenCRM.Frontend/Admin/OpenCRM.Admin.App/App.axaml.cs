@@ -28,6 +28,7 @@ public partial class App : Application
             var address = new Uri(brand.PublicBaseUrl);
             var storageSettings = new DesktopStorageSettings(null, null);
             IReadOnlyList<AdminProductSection> productSections = [];
+            var showExternalAnalytics = false;
             string? configurationError = null;
             try
             {
@@ -36,6 +37,7 @@ public partial class App : Application
                 var brandFilePath = Path.Combine(AppContext.BaseDirectory, "brand.json");
                 storageSettings = DesktopStorageSettings.Load(brandFilePath);
                 productSections = DesktopSettings.LoadProductSections(brandFilePath);
+                showExternalAnalytics = DesktopSettings.LoadExternalAnalyticsEnabled(brandFilePath);
             }
             catch (Exception exception) when (exception is IOException or JsonException or InvalidOperationException or UnauthorizedAccessException or ArgumentException)
             {
@@ -60,7 +62,8 @@ public partial class App : Application
                 configurationError,
                 DashboardPreferences.LoadRefreshSeconds(storageSettings.DashboardPreferencesFile),
                 new PendingPaymentActionStore(storageSettings.PendingActionsDirectory),
-                productSections);
+                productSections,
+                showExternalAnalytics);
             viewModel.Dashboard.PropertyChanged += (_, eventArgs) =>
             {
                 if (eventArgs.PropertyName == nameof(DashboardViewModel.RefreshSeconds))

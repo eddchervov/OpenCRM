@@ -1,0 +1,42 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:OpenCRM.Admin.App.Localization"
+             xmlns:vm="using:OpenCRM.Admin.App.ViewModels"
+             xmlns:views="using:OpenCRM.Admin.App.Views"
+             x:Class="OpenCRM.Admin.App.Views.DashboardExternalAnalyticsView"
+             x:DataType="vm:DashboardExternalAnalyticsViewModel"
+             IsVisible="{Binding IsEnabled}">
+  <StackPanel Spacing="12" AutomationProperties.AutomationId="DashboardExternalAnalytics">
+    <Border Classes="card" Padding="14">
+      <StackPanel Spacing="8">
+        <TextBlock Text="{loc:LocalizedText Key=core.externalReports.title}" FontSize="18" FontWeight="SemiBold" />
+        <WrapPanel>
+          <Button Content="{loc:LocalizedText Key=core.externalReports.week}"
+                  Classes.primary="{Binding IsWeek}" Command="{Binding SetPeriodCommand}" Margin="0,0,6,6">
+            <Button.CommandParameter><x:Int32>7</x:Int32></Button.CommandParameter>
+          </Button>
+          <Button Content="{loc:LocalizedText Key=core.externalReports.month}"
+                  Classes.primary="{Binding IsMonth}" Command="{Binding SetPeriodCommand}" Margin="0,0,6,6">
+            <Button.CommandParameter><x:Int32>30</x:Int32></Button.CommandParameter>
+          </Button>
+          <Button Content="{loc:LocalizedText Key=core.externalReports.refresh}" Command="{Binding RefreshCommand}"
+                  AutomationProperties.AutomationId="RefreshExternalAnalytics" Margin="0,0,0,6">
+            <Button.CommandParameter><x:Boolean>True</x:Boolean></Button.CommandParameter>
+          </Button>
+        </WrapPanel>
+        <TextBlock IsVisible="{Binding HasError}" Text="{Binding ErrorMessage}" TextWrapping="Wrap" />
+        <ProgressBar IsVisible="{Binding IsLoading}" IsIndeterminate="True" Height="3" />
+      </StackPanel>
+    </Border>
+    <ItemsControl ItemsSource="{Binding Providers}">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate><views:DashboardAnalyticsPanel /></ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="vm:ExternalAnalyticsViewModel">
+          <views:ExternalAnalyticsView />
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+  </StackPanel>
+</UserControl>

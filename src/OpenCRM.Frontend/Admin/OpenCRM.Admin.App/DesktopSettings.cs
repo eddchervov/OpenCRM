@@ -22,7 +22,14 @@ public sealed class DesktopSettings
     }
 
     /// <summary> Включает пункт общего журнала по явной настройке продукта. </summary>
-    public static bool LoadUserActivityNavigationEnabled(string? brandFilePath = null)
+    public static bool LoadUserActivityNavigationEnabled(string? brandFilePath = null) =>
+        DesktopSettings.LoadDesktopOption("ShowUserActivity", brandFilePath);
+
+    /// <summary> Определяет, подключены ли внешние отчёты на дашборде продукта. </summary>
+    public static bool LoadExternalAnalyticsEnabled(string? brandFilePath = null) =>
+        DesktopSettings.LoadDesktopOption("ShowExternalAnalytics", brandFilePath);
+
+    private static bool LoadDesktopOption(string name, string? brandFilePath)
     {
         var path = brandFilePath ?? Path.Combine(AppContext.BaseDirectory, "brand.json");
         if (!File.Exists(path))
@@ -32,7 +39,7 @@ public sealed class DesktopSettings
 
         using var document = JsonDocument.Parse(File.ReadAllText(path));
         return document.RootElement.TryGetProperty("AdminDesktop", out var desktop)
-            && desktop.TryGetProperty("ShowUserActivity", out var value)
+            && desktop.TryGetProperty(name, out var value)
             && value.ValueKind == JsonValueKind.True;
     }
 
@@ -54,7 +61,8 @@ public sealed class DesktopSettings
         var result = new List<AdminProductSection>();
         foreach (var item in sections.EnumerateArray())
         {
-            if (item.ValueKind != JsonValueKind.Object)
+            if (item.ValueKind != JsonValueKind.Object
+                || (item.TryGetProperty("ShowInDesktop", out var visible) && visible.ValueKind == JsonValueKind.False))
             {
                 continue;
             }

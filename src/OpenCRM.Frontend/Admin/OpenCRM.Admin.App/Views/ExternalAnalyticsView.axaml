@@ -1,0 +1,71 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:OpenCRM.Admin.App.Localization"
+             xmlns:vm="using:OpenCRM.Admin.App.ViewModels"
+             xmlns:views="using:OpenCRM.Admin.App.Views"
+             x:Class="OpenCRM.Admin.App.Views.ExternalAnalyticsView"
+             x:DataType="vm:ExternalAnalyticsViewModel">
+  <UserControl.Resources>
+    <DataTemplate x:Key="ReportRow" x:DataType="vm:DashboardStatisticGroup">
+      <StackPanel Spacing="6" Margin="0,8">
+        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+        <ItemsControl ItemsSource="{Binding Items}">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:DashboardMetric">
+              <StackPanel Width="144" Spacing="4" Margin="0,0,8,6">
+                <TextBlock Text="{Binding Title}" Classes="caption" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding Value}" />
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </DataTemplate>
+  </UserControl.Resources>
+  <Border Classes="card" Padding="14">
+    <StackPanel Spacing="8">
+      <TextBlock Text="{Binding Title}" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" />
+      <TextBlock IsVisible="{Binding HasDateRange}" Text="{Binding DateRange}" Classes="caption" TextWrapping="Wrap" />
+      <TextBlock IsVisible="{Binding HasFetchedAt}" Text="{Binding FetchedAtLabel}" Classes="caption" TextWrapping="Wrap" />
+      <TextBlock IsVisible="{Binding HasStatus}" Text="{Binding StatusLabel}" FontWeight="SemiBold" TextWrapping="Wrap" />
+      <TextBlock IsVisible="{Binding HasMessage}" Text="{Binding Message}" Classes="caption" TextWrapping="Wrap" />
+      <ItemsControl ItemsSource="{Binding Metrics}">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:ExternalAnalyticsMetric">
+            <Button Command="{Binding $parent[views:ExternalAnalyticsView].((vm:ExternalAnalyticsViewModel)DataContext).SelectMetricCommand}"
+                    CommandParameter="{Binding Index}" Width="144" Padding="10,8" Margin="0,0,6,6" HorizontalContentAlignment="Left">
+              <StackPanel Spacing="4">
+                <TextBlock Text="{Binding Title}" Classes="caption" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding Value}" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" />
+              </StackPanel>
+            </Button>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <Expander Header="{loc:LocalizedText Key=core.externalReports.charts}" IsVisible="{Binding HasCharts}"
+                IsExpanded="{Binding IsChartExpanded}" HorizontalAlignment="Stretch">
+        <StackPanel Spacing="12">
+          <Button Content="{loc:LocalizedText Key=core.externalReports.allMetrics}" Command="{Binding ShowAllMetricsCommand}" />
+          <ItemsControl ItemsSource="{Binding Charts}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:ExternalAnalyticsChart">
+                <StackPanel Spacing="8" Margin="0,8,0,0">
+                  <TextBlock Text="{Binding Title}" Classes="caption" />
+                  <views:DashboardChart Series="{Binding Series}" Height="200" MinHeight="180" />
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Expander>
+      <Expander Header="{loc:LocalizedText Key=core.externalReports.daily}" IsVisible="{Binding HasDailyRows}" HorizontalAlignment="Stretch">
+        <ItemsControl ItemsSource="{Binding DailyRows}" ItemTemplate="{StaticResource ReportRow}" />
+      </Expander>
+      <Expander Header="{loc:LocalizedText Key=core.externalReports.utm}" IsVisible="{Binding HasUtmRows}" HorizontalAlignment="Stretch">
+        <ItemsControl ItemsSource="{Binding UtmRows}" ItemTemplate="{StaticResource ReportRow}" />
+      </Expander>
+    </StackPanel>
+  </Border>
+</UserControl>

@@ -1517,4 +1517,28 @@
   <data name="userCard.payment.method.yooKassaPurchase" xml:space="preserve"><value>YooKassa: покупка</value></data>
   <data name="userCard.payment.method.yooKassaWorkspacePurchase" xml:space="preserve"><value>YooKassa: покупка организации</value></data>
   <data name="userCard.payment.method.yooKassaWorkspaceExtension" xml:space="preserve"><value>YooKassa: продление организации</value></data>
+  <data name="core.externalReports.title" xml:space="preserve"><value>Внешняя аналитика сайта</value></data>
+  <data name="core.externalReports.week" xml:space="preserve"><value>7 дней</value></data>
+  <data name="core.externalReports.month" xml:space="preserve"><value>30 дней</value></data>
+  <data name="core.externalReports.refresh" xml:space="preserve"><value>Обновить отчёты</value></data>
+  <data name="core.externalReports.empty" xml:space="preserve"><value>Сервер пока не вернул отчёты.</value></data>
+  <data name="core.externalReports.forbidden" xml:space="preserve"><value>Нет доступа к внешним отчётам.</value></data>
+  <data name="core.externalReports.refreshFailed" xml:space="preserve"><value>Не удалось обновить отчёты. Показаны ранее полученные данные.</value></data>
+  <data name="core.externalReports.loadFailed" xml:space="preserve"><value>Не удалось загрузить внешние отчёты. Попробуйте обновить их ещё раз.</value></data>
+  <data name="core.externalReports.fetchedAt" xml:space="preserve"><value>Получено {0:g}</value></data>
+  <data name="core.externalReports.stale" xml:space="preserve"><value>Показан предыдущий отчёт</value></data>
+  <data name="core.externalReports.notConfigured" xml:space="preserve"><value>Провайдер не подключён</value></data>
+  <data name="core.externalReports.noData" xml:space="preserve"><value>Нет данных за выбранный период</value></data>
+  <data name="core.externalReports.providerError" xml:space="preserve"><value>Провайдер не вернул отчёт</value></data>
+  <data name="core.externalReports.visits" xml:space="preserve"><value>Визиты</value></data>
+  <data name="core.externalReports.visitors" xml:space="preserve"><value>Посетители</value></data>
+  <data name="core.externalReports.depth" xml:space="preserve"><value>Глубина просмотра</value></data>
+  <data name="core.externalReports.count" xml:space="preserve"><value>Количество</value></data>
+  <data name="core.externalReports.percent" xml:space="preserve"><value>Проценты</value></data>
+  <data name="core.externalReports.duration" xml:space="preserve"><value>Продолжительность</value></data>
+  <data name="core.externalReports.decimal" xml:space="preserve"><value>Средние значения</value></data>
+  <data name="core.externalReports.charts" xml:space="preserve"><value>Графики</value></data>
+  <data name="core.externalReports.allMetrics" xml:space="preserve"><value>Все показатели</value></data>
+  <data name="core.externalReports.daily" xml:space="preserve"><value>Все дневные значения</value></data>
+  <data name="core.externalReports.utm" xml:space="preserve"><value>UTM-источники</value></data>
 </root>

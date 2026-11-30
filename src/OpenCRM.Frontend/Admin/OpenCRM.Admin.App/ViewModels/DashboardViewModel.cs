@@ -8,7 +8,10 @@ using OpenCRM.Admin.App.Localization;
 namespace OpenCRM.Admin.App.ViewModels;
 
 /// <summary> Модель представления дашборда администратора. </summary>
-public partial class DashboardViewModel(AdminSessionClient sessionClient, int refreshSeconds = 60) : ObservableObject
+public partial class DashboardViewModel(
+    AdminSessionClient sessionClient,
+    int refreshSeconds = 60,
+    bool showExternalAnalytics = false) : ObservableObject
 {
     /// <summary> Клиент административной сессии. </summary>
     private readonly AdminSessionClient _sessionClient = sessionClient;
@@ -117,6 +120,8 @@ public partial class DashboardViewModel(AdminSessionClient sessionClient, int re
     /// <summary> Событие истечения сессии. </summary>
     public event Action? SessionExpired;
 
+    public DashboardExternalAnalyticsViewModel ExternalAnalytics { get; } = new(sessionClient, showExternalAnalytics);
+
     /// <summary> Событие отказа в доступе. </summary>
     public event Func<Task>? AccessDenied;
 
@@ -179,7 +184,7 @@ public partial class DashboardViewModel(AdminSessionClient sessionClient, int re
         this._isActive = true;
         this.SetBillingAccess(canViewBilling);
         this.LoadStatisticsCommand.NotifyCanExecuteChanged();
-        await this.RefreshCommand.ExecuteAsync(null);
+        await Task.WhenAll(this.RefreshCommand.ExecuteAsync(null), this.ExternalAnalytics.ActivateAsync());
     }
 
     /// <summary> Устанавливает доступ к разделу биллинга. </summary>
@@ -213,6 +218,7 @@ public partial class DashboardViewModel(AdminSessionClient sessionClient, int re
 
     public void RefreshLocalizedValues()
     {
+        this.ExternalAnalytics.RefreshLocalizedValues();
         if (this._updatedAt is { } updatedAt)
         {
             this.UpdatedLabel = DashboardViewModel.FormatTimestamp("core.dashboard.updatedAt", updatedAt);
@@ -256,7 +262,13 @@ public partial class DashboardViewModel(AdminSessionClient sessionClient, int re
     public async Task DeactivateAsync(bool clear = false)
     {
         this.Stop(clear);
-        var operations = new[] { this.RefreshCommand.ExecutionTask, this.LoadStatisticsCommand.ExecutionTask }.OfType<Task>();
+        var operations = new[]
+        {
+            this.RefreshCommand.ExecutionTask,
+            this.LoadStatisticsCommand.ExecutionTask,
+            this.ExternalAnalytics.RefreshCommand.ExecutionTask
+        }.OfType<Task>();
+
         await Task.WhenAll(operations);
     }
 
@@ -264,6 +276,7 @@ public partial class DashboardViewModel(AdminSessionClient sessionClient, int re
     public void Stop(bool clear = false)
     {
         this._isActive = false;
+        this.ExternalAnalytics.Stop(clear);
         this.RefreshCommand.Cancel();
         this.LoadStatisticsCommand.Cancel();
         this.LoadStatisticsCommand.NotifyCanExecuteChanged();

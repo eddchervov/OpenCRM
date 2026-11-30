@@ -1517,4 +1517,28 @@ Current status: {0}. Reason: {1}</value></data>
   <data name="userCard.payment.method.yooKassaPurchase" xml:space="preserve"><value>YooKassa: purchase</value></data>
   <data name="userCard.payment.method.yooKassaWorkspacePurchase" xml:space="preserve"><value>YooKassa: organization purchase</value></data>
   <data name="userCard.payment.method.yooKassaWorkspaceExtension" xml:space="preserve"><value>YooKassa: organization renewal</value></data>
+  <data name="core.externalReports.title" xml:space="preserve"><value>Site analytics</value></data>
+  <data name="core.externalReports.week" xml:space="preserve"><value>7 days</value></data>
+  <data name="core.externalReports.month" xml:space="preserve"><value>30 days</value></data>
+  <data name="core.externalReports.refresh" xml:space="preserve"><value>Refresh reports</value></data>
+  <data name="core.externalReports.empty" xml:space="preserve"><value>No reports were returned.</value></data>
+  <data name="core.externalReports.forbidden" xml:space="preserve"><value>You do not have access to external reports.</value></data>
+  <data name="core.externalReports.refreshFailed" xml:space="preserve"><value>Could not refresh the reports. Previously loaded data is shown.</value></data>
+  <data name="core.externalReports.loadFailed" xml:space="preserve"><value>Could not load external reports. Try refreshing them again.</value></data>
+  <data name="core.externalReports.fetchedAt" xml:space="preserve"><value>Fetched {0:g}</value></data>
+  <data name="core.externalReports.stale" xml:space="preserve"><value>Showing the previous report</value></data>
+  <data name="core.externalReports.notConfigured" xml:space="preserve"><value>Provider not connected</value></data>
+  <data name="core.externalReports.noData" xml:space="preserve"><value>No data for this period</value></data>
+  <data name="core.externalReports.providerError" xml:space="preserve"><value>The provider did not return a report</value></data>
+  <data name="core.externalReports.visits" xml:space="preserve"><value>Visits</value></data>
+  <data name="core.externalReports.visitors" xml:space="preserve"><value>Visitors</value></data>
+  <data name="core.externalReports.depth" xml:space="preserve"><value>Pages per visit</value></data>
+  <data name="core.externalReports.count" xml:space="preserve"><value>Count</value></data>
+  <data name="core.externalReports.percent" xml:space="preserve"><value>Percent</value></data>
+  <data name="core.externalReports.duration" xml:space="preserve"><value>Duration</value></data>
+  <data name="core.externalReports.decimal" xml:space="preserve"><value>Averages</value></data>
+  <data name="core.externalReports.charts" xml:space="preserve"><value>Charts</value></data>
+  <data name="core.externalReports.allMetrics" xml:space="preserve"><value>All metrics</value></data>
+  <data name="core.externalReports.daily" xml:space="preserve"><value>Daily values</value></data>
+  <data name="core.externalReports.utm" xml:space="preserve"><value>UTM sources</value></data>
 </root>
